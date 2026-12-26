@@ -1,0 +1,26 @@
+// GameMaker Studio 2 Fragment Shader
+// Gradient, аналогичный GML-коду в object0.Create
+// Правая секция  : alpha = 0.25 - x/512   (x=0..127, alpha 0.25→0)
+// Левая секция   : alpha = 1.25 - x/256   (x=0..127, alpha 1→0.75)
+// Центральная    : alpha = 1.0 - (y/512 + 0.25) (y=0..255, alpha 0.75→0.25)
+// Цвет: белый, alpha = max(0, max(левая, правая, центральная))
+
+precision highp float;
+
+varying vec2 v_vTexcoord;
+varying vec4 v_vColour;
+
+void main()
+{
+    float x = v_vTexcoord.x * 255.0;
+    float y = v_vTexcoord.y * 255.0;
+
+    float aRight  = 0.25 - x / 512.0;    // right sector: x=0..127
+    float aLeft   = 1.25 - x / 256.0;     // left sector:  x=0..127
+    float aCenter = 1.0 - (y / 512.0 + 0.25);  // middle:   y=0..255
+
+    float alpha = max(aLeft, max(aRight, aCenter));
+    alpha = max(alpha, 0.0);
+
+    gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+}
